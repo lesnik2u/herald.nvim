@@ -6,7 +6,7 @@
 
 A context-aware floating buffer label for Neovim.
 
-![herald](https://github.com/user-attachments/assets/c75d2ff8-4a16-4097-b7ae-6068482b617b)
+![herald](https://github.com/user-attachments/assets/d87e7ae7-434a-48e9-9f1d-ff716467ad02)
 
 `herald.nvim` provides a highly customizable floating window that displays buffer information (filename, git branch, diagnostics, and status) in a fixed corner or center of your window. It is designed for performance, stability, and zero visual jitter.
 
