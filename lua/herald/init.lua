@@ -541,11 +541,14 @@ function M.setup(opts)
   vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter", "BufWinEnter", "TabEnter" }, { group = group, callback = function() update_all_windows(true) end })
   
   -- Optimized: Only update windows displaying the modified buffer
-  vim.api.nvim_create_autocmd({ "BufModifiedSet" }, { 
-    group = group, 
-    callback = function(args) 
-      update_all_windows(true, args.buf) 
-    end 
+  -- (Neovim 0.13 replaced BufModifiedSet with OptionSet)
+  local has_event = vim.fn.exists("##BufModifiedSet") == 1
+  vim.api.nvim_create_autocmd(has_event and "BufModifiedSet" or "OptionSet", {
+    group = group,
+    pattern = has_event and "*" or "modified",
+    callback = function(args)
+      update_all_windows(true, args.buf > 0 and args.buf or vim.api.nvim_get_current_buf())
+    end
   })
   
   vim.api.nvim_create_autocmd("OptionSet", { group = group, pattern = "readonly", callback = function() update_all_windows(true) end })
