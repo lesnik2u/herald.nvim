@@ -2,7 +2,7 @@
 
 **The file name, in the corner of every Neovim window.**
 
-![herald](https://github.com/user-attachments/assets/d87e7ae7-434a-48e9-9f1d-ff716467ad02)
+![Labels with file names in three Neovim windows](https://raw.githubusercontent.com/lesnik2u/herald.nvim/main/.github/demo.gif)
 
 It can also show the icon, unsaved changes, the git branch and diagnostics.
 
