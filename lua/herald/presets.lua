@@ -1,8 +1,4 @@
-local M = {}
-
-M.presets = {
-  default = {}, -- Uses default config
-  
+return {
   minimal = {
     position = "top_right",
     border = "none",
@@ -12,7 +8,7 @@ M.presets = {
     margin = 0,
     winblend = 20,
   },
-  
+
   informative = {
     position = "bottom_right",
     border = "double",
@@ -22,7 +18,7 @@ M.presets = {
     show_readonly = true,
     filename_mode = "relative",
   },
-  
+
   modern = {
     position = "top_center",
     border = "rounded",
@@ -33,7 +29,7 @@ M.presets = {
     filename_mode = "short_path",
     branch_padding = "  ",
   },
-  
+
   badge = {
     position = "top_right",
     border = "rounded",
@@ -41,13 +37,11 @@ M.presets = {
     margin = 2,
     show_icons = true,
   },
-  
+
   ghost = {
     position = "bottom_center",
     border = "none",
     winblend = 60,
     show_icons = true,
-  }
+  },
 }
-
-return M

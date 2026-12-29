@@ -3,33 +3,23 @@ if vim.g.loaded_herald == 1 then
 end
 vim.g.loaded_herald = 1
 
-local function herald_cmd(opts)
-  local arg = opts.args:lower()
-  local herald = require("herald")
-  
-  if arg == "toggle" then
-    herald.toggle()
-  elseif arg == "show" or arg == "enable" then
-    herald.enable()
-  elseif arg == "hide" or arg == "disable" then
-    herald.disable()
-  elseif arg == "refresh" then
-    herald.refresh()
+local actions =
+  { show = "enable", enable = "enable", hide = "disable", disable = "disable", toggle = "toggle", refresh = "refresh" }
+
+vim.api.nvim_create_user_command("Herald", function(opts)
+  local action = actions[opts.args:lower()]
+  if action then
+    require("herald")[action]()
   else
     print("Usage: :Herald [show|hide|toggle|refresh]")
   end
-end
-
--- Main command with subcommands
-vim.api.nvim_create_user_command("Herald", herald_cmd, {
+end, {
   nargs = 1,
   complete = function()
     return { "show", "hide", "toggle", "refresh", "enable", "disable" }
   end,
 })
 
--- Convenience commands
-vim.api.nvim_create_user_command("HeraldToggle", function() require("herald").toggle() end, {})
-vim.api.nvim_create_user_command("HeraldShow", function() require("herald").enable() end, {})
-vim.api.nvim_create_user_command("HeraldHide", function() require("herald").disable() end, {})
-vim.api.nvim_create_user_command("HeraldRefresh", function() require("herald").refresh() end, {})
+for _, name in ipairs({ "Show", "Hide", "Toggle", "Refresh" }) do
+  vim.api.nvim_create_user_command("Herald" .. name, "Herald " .. name, {})
+end
