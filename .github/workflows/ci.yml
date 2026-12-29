@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # finds changes in Neovim that break the plugin
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ github.token }}
+          version: 2.7.0
+          args: --check .
+      - run: sudo apt-get update -q && sudo apt-get install -qy lua-check
+      - run: luacheck --std luajit --globals vim --no-max-line-length lua plugin
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        neovim: [v0.9.5, stable, nightly]
+    # A broken nightly fails the weekly run, but does not hold back a release
+    continue-on-error: ${{ matrix.neovim == 'nightly' && github.event_name != 'schedule' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ matrix.neovim }}
+      - run: nvim --clean -l tests/run.lua
+
+  release:
+    if: github.event_name == 'push'
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    concurrency: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Release if the plugin changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A newer push releases these commits too
+          [ "$(git rev-parse origin/main)" = "$GITHUB_SHA" ] || exit 0
+          last=$(git describe --tags --abbrev=0 --match 'v*')
+          notes=$(git log --reverse --no-merges --format='- %s' "$last.." -- lua plugin)
+          [ -n "$notes" ] || exit 0
+          IFS=. read -r major minor patch <<< "${last#v}"
+          if grep -q '^- Add ' <<< "$notes"; then
+            minor=$((minor + 1)) patch=0
+          else
+            patch=$((patch + 1))
+          fi
+          gh release create "v$major.$minor.$patch" --target "$GITHUB_SHA" --notes "$notes"
+
+  # GitHub stops schedules after 60 days without a commit. This restarts the count.
+  keep-schedule:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow enable ci.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
