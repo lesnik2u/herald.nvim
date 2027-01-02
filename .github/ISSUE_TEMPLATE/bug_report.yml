@@ -1,0 +1,29 @@
+name: Bug report
+description: Something looks wrong or gives an error
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+      description: Add the error text or a screenshot if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Your herald.nvim options
+      render: lua
+  - type: input
+    id: version
+    attributes:
+      label: Neovim version
+      description: The first line of `nvim --version`
+    validations:
+      required: true
